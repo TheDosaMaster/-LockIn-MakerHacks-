@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            color: #222f3e;
+            margin-bottom: 32px;
+            font-size: 2.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 8px rgba(44, 62, 80, 0.08);
+        }
+        form {
+            background: #fff;
+            padding: 2.5rem 2.2rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.12);
+            display: flex;
+            flex-direction: column;
+            min-width: 340px;
+            gap: 10px;
+        }
+        label {
+            color: #576574;
+            font-size: 1.08rem;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        input[type="text"], input[type="password"] {
+            padding: 12px 14px;
+            border: 1.5px solid #d2dae2;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+            background: #f7faff;
+            transition: border 0.2s, box-shadow 0.2s;
+            box-shadow: 0 1px 4px rgba(44, 62, 80, 0.04);
+        }
+        input[type="text"]:focus, input[type="password"]:focus {
+            border: 1.5px solid #4078c0;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(64, 120, 192, 0.10);
+        }
+        input[type="submit"] {
+            background: linear-gradient(90deg, #4078c0 0%, #273c75 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(64, 120, 192, 0.10);
+        }
+        input[type="submit"]:hover {
+            background: linear-gradient(90deg, #273c75 0%, #4078c0 100%);
+            box-shadow: 0 4px 16px rgba(64, 120, 192, 0.18);
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔒 Locked In</h1>
+    <form method="POST" action="/">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+        <input type="submit" value="Log In">
+    </form>
+</body>
+</html>
