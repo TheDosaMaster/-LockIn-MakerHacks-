@@ -72,27 +72,30 @@
         }
     </style>
     <script>
+        function sendUserStatus(status) {
+            fetch('/user-status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: status })
+            });
+        }
+
         document.addEventListener("visibilitychange", function() {
             if (document.visibilityState === "hidden") {
-                // User switched tabs or minimized browser
-                fetch('/user-status', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ status: 'hidden' })
-                });
+                sendUserStatus('hidden');
             } else {
-                // User returned to the tab
-                fetch('/user-status', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ status: 'visible' })
-                });
+                sendUserStatus('visible');
             }
         });
+
+        // Actively ping the server every 30 seconds while the tab is visible
+        setInterval(function() {
+            if (document.visibilityState === "visible") {
+                sendUserStatus('active');
+            }
+        }, 30000);
     </script>
 </head>
 <body>

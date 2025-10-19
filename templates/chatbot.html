@@ -93,36 +93,58 @@ window.MathJax = {
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-    <h1 style="margin-top: 40px; font-size: 2.2rem; font-weight: 700; letter-spacing: 2px; color: #19c37d; text-align: center;">🔒 Lock In</h1>
-    <form method="POST" >
-        <div class="form-group">
-            <input type="text" id="schooltopic" name="schooltopic" placeholder="what topic are you planning on studying?" required>
-        </div>
-        
-        <input type="submit" value="Get Practice Problems">
-    </form>
-
-    {% if problems %}
-        <h2>Practice Problems</h2>
-        <form method="POST" action="/submit">
-            {% for problem in problems %}
-                <div class="problem-block">
-                    <p><strong>Q{{ loop.index }}:</strong> <span class="mathjax">{{ problem.question }}</span></p>
-                    <input type="hidden" name="schooltopic" value="{{ request.form.schooltopic or request.args.get('schooltopic', '') }}">
-                    <input type="text" name="user_answer_{{ loop.index0 }}" placeholder="Your answer" required>
+    <div style="display: flex; width: 100vw; min-height: 100vh;">
+        <!-- Sidebar for chat history -->
+        <aside style="width: 320px; background: #23272f; padding: 2rem 1rem; border-right: 1px solid #343541; display: flex; flex-direction: column; gap: 1.2rem;">
+            <h2 style="color: #19c37d; font-size: 1.3rem; margin-bottom: 1.2rem; text-align: left;">Previous Chats</h2>
+            {% if chats %}
+                {% for chat in chats %}
+                    <div style="background: #353740; border-radius: 8px; padding: 0.8rem; margin-bottom: 0.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <div style="font-size: 0.95rem; color: #ececf1; margin-bottom: 0.3rem;">{{ chat.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                        <div style="font-size: 1.05rem; color: #19c37d; font-weight: 500;">Score: {{ chat.score }}/10</div>
+                        <div style="font-size: 0.95rem; color: #ececf1;">Feedback: {{ chat.feedback }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="color: #ececf1; font-size: 0.95rem;">No previous chats yet.</div>
+            {% endif %}
+        </aside>
+        <!-- Main content -->
+        <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;">
+            <h1 style="margin-top: 40px; font-size: 2.2rem; font-weight: 700; letter-spacing: 2px; color: #19c37d; text-align: center;"> Lock In</h1>
+            <form method="POST" style="margin-top: 0;">
+                <div class="form-group">
+                    <input type="text" id="schooltopic" name="schooltopic" placeholder="what topic are you planning on studying?" required>
                 </div>
-            {% endfor %}
-            <input type="submit" value="Submit Answers">
-        </form>
-    {% endif %}
-    
-    {% if score is defined and feedback is defined %}
-        <h2>Your Score: {{ score }}/10</h2>
-        <div class="problem-block">
-            <p><strong>Feedback:</strong> {{ feedback }}</p>
-        </div>
-    {% endif %} 
-
+                <input type="submit" value="Get Practice Problems">
+            </form>
+            {% if problems %}
+                <h2>Practice Problems</h2>
+                <form method="POST" action="/submit">
+                    {% for problem in problems %}
+                        <div class="problem-block">
+                            <p><strong>Q{{ loop.index }}:</strong> <span class="mathjax">{{ problem.question }}</span></p>
+                            <input type="hidden" name="schooltopic" value="{{ request.form.schooltopic or request.args.get('schooltopic', '') }}">
+                            <input type="text" name="user_answer_{{ loop.index0 }}" placeholder="Your answer" required>
+                        </div>
+                    {% endfor %}
+                    <input type="submit" value="Submit Answers">
+                </form>
+            {% endif %}
+            {% if score is defined and feedback is defined %}
+                <h2>Your Score: {{ score }}/10</h2>
+                <div class="problem-block">
+                    <p><strong>Feedback:</strong> {{ feedback }}</p>
+                </div>
+                <h2>Practice Problems</h2>
+                {% for problem in problems %}
+                    <div class="problem-block">
+                        <p><strong>Q{{ loop.index }}:</strong> <span class="mathjax">{{ problem.question }}</span></p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </main>
+    </div>
     <script>
         // Re-render MathJax after page update
         document.addEventListener('DOMContentLoaded', function() {
@@ -130,10 +152,36 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         });
-            // Trigger MathJax typesetting for new content
-    if (window.MathJax) {
-        MathJax.typesetPromise([msgDiv]);
-    }
+
+        function sendUserStatus(status) {
+            fetch('/user-status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: status })
+            });
+        }
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "hidden") {
+                sendUserStatus('hidden');
+            } else {
+                sendUserStatus('visible');
+            }
+        });
+
+        // Actively ping the server every 30 seconds while the tab is visible
+        setInterval(function() {
+            if (document.visibilityState === "visible") {
+                sendUserStatus('active');
+            }
+        }, 30000);
+
+        // Trigger MathJax typesetting for new content
+        if (window.MathJax) {
+            MathJax.typesetPromise([msgDiv]);
+        }
     </script>
 </body>
 </html>
